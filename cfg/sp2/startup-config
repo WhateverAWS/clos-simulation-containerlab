@@ -1,0 +1,136 @@
+! Startup-config last modified at Mon Nov 30 23:15:31 2026 by root
+! device: sp2 (cEOSLab, EOS-4.36.2F-49692632.4362F.1 (engineering build))
+!
+no aaa root
+!
+username admin privilege 15 role network-admin secret sha512 $6$Clu5m1BwsqZ8/GTC$8UNJOrUiY5gOYySvRyNiMTBp1bGhM7Isua3Tvw0iQoGplAi/aj2EuWGVOqe3v4SofkQ9ddD6P8FJb2jHO052F.
+!
+management api http-commands
+   no shutdown
+!
+no service interface inactive port-id allocation disabled
+!
+service routing protocols model multi-agent
+!
+hostname sp2
+!
+spanning-tree mode mstp
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+management api gnmi
+   transport grpc default
+!
+management api netconf
+   transport ssh default
+!
+interface Ethernet1
+   description to-lf1
+   mtu 9214
+   no switchport
+   ip address 10.1.2.0/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet2
+   description to-lf2
+   mtu 9214
+   no switchport
+   ip address 10.1.2.2/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet3
+   description to-lf3
+   mtu 9214
+   no switchport
+   ip address 10.1.2.4/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet4
+   description to-lf4
+   mtu 9214
+   no switchport
+   ip address 10.1.2.6/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet5
+   description to-bl1
+   mtu 9214
+   no switchport
+   ip address 10.1.2.8/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet6
+   description to-bl2
+   mtu 9214
+   no switchport
+   ip address 10.1.2.10/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Loopback0
+   ip address 10.0.0.2/32
+!
+interface Management0
+   ip address 172.20.20.6/24
+   ipv6 address 3fff:172:20:20::6/64
+!
+ip routing
+!
+ip prefix-list PL-LOOPBACKS seq 10 permit 10.0.0.0/24 ge 32
+!
+ip route 0.0.0.0/0 172.20.20.1
+!
+ipv6 route ::/0 3fff:172:20:20::1
+!
+route-map RM-UNDERLAY-IN permit 10
+   match ip address prefix-list PL-LOOPBACKS
+!
+router bgp 65000
+   router-id 10.0.0.2
+   neighbor LEAVES-EVPN peer group
+   neighbor LEAVES-EVPN next-hop-unchanged
+   neighbor LEAVES-EVPN update-source Loopback0
+   neighbor LEAVES-EVPN ebgp-multihop 2
+   neighbor LEAVES-EVPN password 7 m8YMnWBoF5g4Xybkt54sLw==
+   neighbor LEAVES-EVPN send-community extended
+   neighbor LEAVES-EVPN maximum-routes 1000 warning-limit 80 percent
+   neighbor 10.0.0.11 peer group LEAVES-EVPN
+   neighbor 10.0.0.11 remote-as 65001
+   neighbor 10.0.0.12 peer group LEAVES-EVPN
+   neighbor 10.0.0.12 remote-as 65002
+   neighbor 10.0.0.13 peer group LEAVES-EVPN
+   neighbor 10.0.0.13 remote-as 65003
+   neighbor 10.0.0.14 peer group LEAVES-EVPN
+   neighbor 10.0.0.14 remote-as 65004
+   neighbor 10.0.0.101 peer group LEAVES-EVPN
+   neighbor 10.0.0.101 remote-as 65101
+   neighbor 10.0.0.102 peer group LEAVES-EVPN
+   neighbor 10.0.0.102 remote-as 65102
+   neighbor 10.1.2.1 remote-as 65001
+   neighbor 10.1.2.1 bfd
+   neighbor 10.1.2.1 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.3 remote-as 65002
+   neighbor 10.1.2.3 bfd
+   neighbor 10.1.2.3 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.5 remote-as 65003
+   neighbor 10.1.2.5 bfd
+   neighbor 10.1.2.5 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.7 remote-as 65004
+   neighbor 10.1.2.7 bfd
+   neighbor 10.1.2.7 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.9 remote-as 65101
+   neighbor 10.1.2.9 bfd
+   neighbor 10.1.2.9 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.11 remote-as 65102
+   neighbor 10.1.2.11 bfd
+   neighbor 10.1.2.11 route-map RM-UNDERLAY-IN in
+   !
+   address-family evpn
+      neighbor LEAVES-EVPN activate
+   !
+   address-family ipv4
+      no neighbor LEAVES-EVPN activate
+      network 10.0.0.2/32
+!
+end

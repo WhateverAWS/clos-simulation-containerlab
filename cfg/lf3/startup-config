@@ -1,0 +1,165 @@
+! Startup-config last modified at Mon Nov 30 23:15:31 2026 by root
+! device: lf3 (cEOSLab, EOS-4.36.2F-49692632.4362F.1 (engineering build))
+!
+no aaa root
+!
+username admin privilege 15 role network-admin secret sha512 $6$fuYrcWy8eUW6Mbsj$6aSL6lgidhYHR91rdauHiCCugccLIC5icMdwO9DU3ny.LTuXmLB2gNl6wCiEkJYpzVivQEMMPVz8mm4Y5uBB/1
+!
+agent KernelFib environment KERNELFIB_PROGRAM_ALL_ECMP='true'
+!
+management api http-commands
+   no shutdown
+!
+no service interface inactive port-id allocation disabled
+!
+service routing protocols model multi-agent
+!
+hostname lf3
+!
+spanning-tree mode mstp
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+vlan 10
+   name TENANT-A-WEB
+!
+vlan 20
+   name TENANT-A-APP
+!
+vrf instance TENANT-A
+!
+management api gnmi
+   transport grpc default
+!
+management api netconf
+   transport ssh default
+!
+interface Port-Channel3
+   description server3 (ESI-LAG lf3+lf4)
+   switchport access vlan 10
+   !
+   evpn ethernet-segment
+      identifier 0000:0000:0000:0000:0003
+      route-target import 00:00:00:00:00:03
+   lacp system-id 0000.0000.0003
+!
+interface Port-Channel4
+   description server4 (ESI-LAG lf3+lf4)
+   switchport access vlan 20
+   !
+   evpn ethernet-segment
+      identifier 0000:0000:0000:0000:0004
+      route-target import 00:00:00:00:00:04
+   lacp system-id 0000.0000.0004
+!
+interface Ethernet1
+   description to-sp1
+   mtu 9214
+   no switchport
+   ip address 10.1.1.5/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet2
+   description to-sp2
+   mtu 9214
+   no switchport
+   ip address 10.1.2.5/31
+   bfd interval 300 min-rx 300 multiplier 3
+!
+interface Ethernet3
+   description to-server3
+   channel-group 3 mode active
+   lacp timer fast
+!
+interface Ethernet4
+   description to-server4
+   channel-group 4 mode active
+   lacp timer fast
+!
+interface Loopback0
+   ip address 10.0.0.13/32
+!
+interface Management0
+   ip address 172.20.20.11/24
+   ipv6 address 3fff:172:20:20::b/64
+!
+interface Vlan10
+   mtu 9000
+   vrf TENANT-A
+   ip address virtual 192.168.10.1/24
+!
+interface Vlan20
+   mtu 9000
+   vrf TENANT-A
+   ip address virtual 192.168.20.1/24
+!
+interface Vxlan1
+   vxlan source-interface Loopback0
+   vxlan udp-port 4789
+   vxlan vlan 10 vni 10010
+   vxlan vlan 20 vni 10020
+   vxlan vrf TENANT-A vni 50001
+!
+ip virtual-router mac-address 00:1c:73:00:00:99
+!
+ip routing
+ip routing vrf TENANT-A
+!
+ip prefix-list PL-LOOPBACKS seq 10 permit 10.0.0.0/24 ge 32
+ip prefix-list PL-LOOPBACKS-CONN seq 10 permit 10.0.0.0/24 ge 32
+!
+ip route 0.0.0.0/0 172.20.20.1
+!
+ipv6 route ::/0 3fff:172:20:20::1
+!
+route-map RM-CONNECTED permit 10
+   match ip address prefix-list PL-LOOPBACKS-CONN
+!
+route-map RM-UNDERLAY-IN permit 10
+   match ip address prefix-list PL-LOOPBACKS
+!
+router bgp 65003
+   router-id 10.0.0.13
+   maximum-paths 2
+   neighbor SPINES-EVPN peer group
+   neighbor SPINES-EVPN remote-as 65000
+   neighbor SPINES-EVPN update-source Loopback0
+   neighbor SPINES-EVPN ebgp-multihop 2
+   neighbor SPINES-EVPN password 7 RNMWWaKk2UhyB5yOToebjw==
+   neighbor SPINES-EVPN send-community extended
+   neighbor SPINES-EVPN maximum-routes 1000 warning-limit 80 percent
+   neighbor 10.0.0.1 peer group SPINES-EVPN
+   neighbor 10.0.0.2 peer group SPINES-EVPN
+   neighbor 10.1.1.4 remote-as 65000
+   neighbor 10.1.1.4 bfd
+   neighbor 10.1.1.4 route-map RM-UNDERLAY-IN in
+   neighbor 10.1.2.4 remote-as 65000
+   neighbor 10.1.2.4 bfd
+   neighbor 10.1.2.4 route-map RM-UNDERLAY-IN in
+   redistribute connected route-map RM-CONNECTED
+   !
+   vlan 10
+      rd 10.0.0.13:10010
+      route-target both 10010:10010
+      redistribute learned
+   !
+   vlan 20
+      rd 10.0.0.13:10020
+      route-target both 10020:10020
+      redistribute learned
+   !
+   address-family evpn
+      neighbor SPINES-EVPN activate
+   !
+   address-family ipv4
+      no neighbor SPINES-EVPN activate
+   !
+   vrf TENANT-A
+      rd 10.0.0.13:50001
+      route-target import evpn 50001:50001
+      route-target export evpn 50001:50001
+      redistribute connected
+!
+end

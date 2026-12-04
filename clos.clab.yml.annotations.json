@@ -1,0 +1,152 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "sp1",
+      "position": {
+        "x": 740,
+        "y": 440
+      },
+      "geoCoordinates": {
+        "lat": 48.775846,
+        "lng": 9.182932
+      },
+      "icon": "spine"
+    },
+    {
+      "id": "sp2",
+      "position": {
+        "x": 940,
+        "y": 440
+      },
+      "geoCoordinates": {
+        "lat": 50.110924,
+        "lng": 8.682127
+      },
+      "icon": "spine"
+    },
+    {
+      "id": "lf1",
+      "position": {
+        "x": 540,
+        "y": 640
+      },
+      "geoCoordinates": {
+        "lat": 48.856613,
+        "lng": 2.352222
+      },
+      "icon": "leaf"
+    },
+    {
+      "id": "lf2",
+      "position": {
+        "x": 740,
+        "y": 640
+      },
+      "geoCoordinates": {
+        "lat": 51.507351,
+        "lng": -0.127758
+      },
+      "icon": "leaf"
+    },
+    {
+      "id": "lf3",
+      "position": {
+        "x": 940,
+        "y": 640
+      },
+      "geoCoordinates": {
+        "lat": 48.775846,
+        "lng": 11.982932
+      },
+      "icon": "leaf"
+    },
+    {
+      "id": "lf4",
+      "position": {
+        "x": 1140,
+        "y": 640
+      },
+      "geoCoordinates": {
+        "lat": 50.110924,
+        "lng": 11.482127
+      },
+      "icon": "leaf"
+    },
+    {
+      "id": "bl1",
+      "position": {
+        "x": 740,
+        "y": 240
+      },
+      "geoCoordinates": {
+        "lat": 48.856613,
+        "lng": 5.152222
+      }
+    },
+    {
+      "id": "bl2",
+      "position": {
+        "x": 940,
+        "y": 240
+      },
+      "geoCoordinates": {
+        "lat": 51.507351,
+        "lng": 2.672242
+      }
+    },
+    {
+      "id": "wan",
+      "position": {
+        "x": 840,
+        "y": 60
+      },
+      "geoCoordinates": {
+        "lat": 50.755745,
+        "lng": 11.162831
+      }
+    },
+    {
+      "id": "server4",
+      "position": {
+        "x": 1140,
+        "y": 840
+      },
+      "icon": "server"
+    },
+    {
+      "id": "server3",
+      "position": {
+        "x": 940,
+        "y": 840
+      },
+      "icon": "server"
+    },
+    {
+      "id": "server2",
+      "position": {
+        "x": 740,
+        "y": 840
+      },
+      "icon": "server"
+    },
+    {
+      "id": "server1",
+      "position": {
+        "x": 540,
+        "y": 840
+      },
+      "icon": "server"
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed"
+  }
+}
